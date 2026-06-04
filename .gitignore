@@ -1,0 +1,21 @@
+# Generated data — re-create with scripts/generate_data.py
+data/raw/
+
+# Virtualenv
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Databricks bundle artifacts
+.databricks/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store

@@ -1,0 +1,4 @@
+visit_id,esn,customer_code,shop_code,engine_family,engine_model,workscope,induction_date,ship_date,current_gate,status,contract_tat_days,ingest_ts,cust_priority_code
+700001-20260512,700001,UAL,ATL,CF34,CF34-8C,Light,2026-05-12,,G0_BSI_Workscope,WIP,75,2026-05-12T17:14:00Z,GOLD
+700002-20260513,700002,DAL,DFW,CFM56,CFM56-7B,Heavy,2026-05-13,,G1_Disassembly,WIP,82,2026-05-13T08:01:00Z,SILVER
+700003-20260514,700003,LUV,CAR,LEAP,LEAP-1A,Medium,2026-05-14,,G2_Repair_Material,WIP,98,2026-05-14T11:30:00Z,BRONZE

@@ -1,0 +1,23 @@
+2026-06-15T02:11:08Z INFO  Starting task=silver run_id=47291 cluster=lab_cluster
+2026-06-15T02:11:09Z INFO  Reading mro_lab.bronze.shop_visit
+2026-06-15T02:11:11Z INFO  Read 829 rows
+2026-06-15T02:11:11Z INFO  Reading mro_lab.bronze.work_order
+2026-06-15T02:11:13Z INFO  Read 12424 rows
+2026-06-15T02:11:13Z INFO  Reading mro_lab.bronze.part_movement
+2026-06-15T02:11:14Z INFO  Read 45933 rows
+2026-06-15T02:11:14Z INFO  Conform codes — shop_visit
+2026-06-15T02:11:15Z INFO  Conform codes — work_order
+2026-06-15T02:11:16Z INFO  Dedup — shop_visit (Window.row_number)
+2026-06-15T02:11:17Z INFO  Dedup — work_order (Window.row_number)
+2026-06-15T02:11:18Z INFO  Dropping 4 rows with null visit_id from shop_visit
+2026-06-15T02:11:19Z INFO  Dropping 0 rows with null work_order_id from work_order
+2026-06-15T02:11:20Z INFO  MERGE INTO mro_lab.silver.shop_visit
+2026-06-15T02:11:24Z INFO  MERGE complete: 11 rows updated, 18 rows inserted
+2026-06-15T02:11:24Z INFO  MERGE INTO mro_lab.silver.work_order
+2026-06-15T02:11:24Z ERROR Failed to MERGE: org.apache.spark.sql.AnalysisException:
+2026-06-15T02:11:24Z ERROR   [TABLE_OR_VIEW_NOT_FOUND] The table or view `mro_lab`.`silver`.`work_order_v2` cannot be found.
+2026-06-15T02:11:24Z ERROR   Verify the spelling and correctness of the schema and catalog.
+2026-06-15T02:11:24Z ERROR   ; line 1 pos 13
+2026-06-15T02:11:24Z ERROR   at org.apache.spark.sql.errors.QueryCompilationErrors$.tableOrViewNotFoundError
+2026-06-15T02:11:24Z ERROR   at org.apache.spark.sql.catalyst.analysis.NoSuchTableException...
+2026-06-15T02:11:25Z ERROR Task failed. Exit code: 1

@@ -1,0 +1,84 @@
+# T-012 SOLUTION — bundle/databricks.yml updated for the alerts task.
+#
+# Adds an `alerts` task that depends on `silver` and runs in parallel
+# with `gold`. Both must succeed for the workflow to succeed.
+
+bundle:
+  name: mro_lab
+
+targets:
+  dev:
+    default: true
+    mode: development
+
+resources:
+  jobs:
+    mro_lab_daily:
+      name: mro_lab_daily
+
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: UTC
+        pause_status: UNPAUSED
+
+      email_notifications:
+        on_failure:
+          - aerolift-data-eng@aerolift.example.com
+
+      job_clusters:
+        - job_cluster_key: lab_cluster
+          new_cluster:
+            spark_version: "14.3.x-scala2.12"
+            node_type_id: i3.xlarge
+            num_workers: 1
+            data_security_mode: SINGLE_USER
+            runtime_engine: STANDARD
+
+      tasks:
+        - task_key: bronze
+          job_cluster_key: lab_cluster
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze_ingest
+            source: WORKSPACE
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: silver
+          job_cluster_key: lab_cluster
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: ../notebooks/02_silver_transform
+            source: WORKSPACE
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        - task_key: gold
+          job_cluster_key: lab_cluster
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ../notebooks/03_gold_serve
+            source: WORKSPACE
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800
+
+        # NEW: parallel to gold, also depends on silver.
+        # Runs the capstone notebook which builds bronze/silver/gold for
+        # engine_alert in one place. (In a more mature pipeline, this
+        # would split into bronze_alert / silver_alert / gold_alert
+        # and chain in alongside the main bronze/silver/gold tasks —
+        # left as a follow-up exercise.)
+        - task_key: alerts
+          job_cluster_key: lab_cluster
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ../solutions/T-012-capstone-solution/06_capstone
+            source: WORKSPACE
+          max_retries: 1
+          min_retry_interval_millis: 300000
+          timeout_seconds: 1800

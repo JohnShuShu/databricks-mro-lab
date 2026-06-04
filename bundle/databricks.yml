@@ -1,0 +1,109 @@
+# Databricks Asset Bundle for the MRO Lab daily pipeline.
+#
+# Reference: https://docs.databricks.com/en/dev-tools/bundles/index.html
+#
+# This file declares everything about the workflow: which notebooks run,
+# in what order, on what schedule, with what retry behavior. Source-
+# controlled; deploy with `databricks bundle deploy -t dev`.
+#
+# As a learner: the TODOs below are the parts you need to fill in.
+
+bundle:
+  name: mro_lab
+
+# `targets` defines deployment environments. We have one (dev) for the
+# lab. Production teams typically have dev/staging/prod, each pointing
+# at a different workspace and using different cluster configs.
+targets:
+  dev:
+    default: true
+    mode: development        # auto-prefixes resources with your username,
+                             # so multiple devs don't collide
+    workspace:
+      # The CLI infers your host from `databricks configure`. If that
+      # doesn't work, uncomment and set explicitly:
+      # host: https://<your-workspace>.cloud.databricks.com
+      ...
+
+resources:
+  jobs:
+    mro_lab_daily:
+      name: mro_lab_daily
+
+      # ─────────────────────────────────────────────────────────────────
+      # SCHEDULE
+      # Daily at 6:00 AM UTC. Mike's dashboard refreshes at 7 AM, so we
+      # have an hour for the pipeline.
+      #
+      # TODO: fill in the quartz cron expression. Format is 6 fields:
+      #   second  minute  hour  day_of_month  month  day_of_week
+      # 6:00 AM every day = "0 0 6 * * ?"
+      # The "?" in day_of_week is "no specific value" — required when
+      # day_of_month is "*" because Quartz disallows specifying both.
+      # ─────────────────────────────────────────────────────────────────
+      schedule:
+        quartz_cron_expression: # TODO
+        timezone_id: UTC
+        pause_status: UNPAUSED  # set to PAUSED while iterating, UNPAUSED for prod
+
+      # ─────────────────────────────────────────────────────────────────
+      # NOTIFICATIONS
+      # Email the team on workflow failure. Bundles support 4 levels:
+      #   on_start, on_success, on_failure, on_duration_warning_threshold_exceeded
+      # We only want failure notifications for now — success emails are
+      # noisy.
+      # ─────────────────────────────────────────────────────────────────
+      email_notifications:
+        on_failure:
+          - aerolift-data-eng@aerolift.example.com
+        # no_alert_for_skipped_runs: true  # uncomment if you don't want
+                                           #  emails when upstream task fails
+
+      # Cluster spec shared by all tasks. Smallest available — our data
+      # is tiny. Production pipelines often use bigger or per-task
+      # clusters with different configs.
+      job_clusters:
+        - job_cluster_key: lab_cluster
+          new_cluster:
+            spark_version: "14.3.x-scala2.12"
+            node_type_id: i3.xlarge   # use the smallest node available
+                                       # in your workspace; this might be
+                                       # different (e.g. r5.large)
+            num_workers: 1
+            data_security_mode: SINGLE_USER
+            runtime_engine: STANDARD
+
+      # ─────────────────────────────────────────────────────────────────
+      # TASKS
+      # Three sequential tasks: bronze → silver → gold.
+      #
+      # TODO: complete the silver and gold task definitions. Each task
+      # needs:
+      #   - task_key (unique within the job)
+      #   - depends_on (list of {task_key: ...} for the upstream tasks)
+      #   - notebook_task with notebook_path
+      #   - max_retries and min_retry_interval_millis (5 minutes = 300000)
+      # ─────────────────────────────────────────────────────────────────
+      tasks:
+        # Bronze — fully shown for reference
+        - task_key: bronze
+          job_cluster_key: lab_cluster
+          notebook_task:
+            notebook_path: ../notebooks/01_bronze_ingest
+            source: WORKSPACE
+          max_retries: 1
+          min_retry_interval_millis: 300000  # 5 min
+          retry_on_timeout: false
+          timeout_seconds: 1800              # 30 min hard timeout
+
+        # TODO: silver task
+        # - task_key: silver
+        #   depends_on:
+        #     - task_key: bronze
+        #   ...
+
+        # TODO: gold task
+        # - task_key: gold
+        #   depends_on:
+        #     - task_key: silver
+        #   ...
